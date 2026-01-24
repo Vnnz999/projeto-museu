@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Museu Antropológico UFG - Exposição</title>
+    <style>
+        /* --- CORES E VARIÁVEIS --- */
+        :root {
+            --cor-primaria: #3E2723;   
+            --cor-secundaria: #5D4037; 
+            --cor-accent: #8D6E63;     
+            --cor-fundo: #EFEBE9;      
+            --cor-texto: #271c19;
+            --transicao: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: var(--cor-fundo);
+            background-image: linear-gradient(rgba(255,255,255,0.4), rgba(255,255,255,0.4)), url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E");
+            color: var(--cor-texto);
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+
+        /* --- CONFIGURAÇÃO DOS ENFEITES FIXOS NO CONTEÚDO --- */
+        /* Isso garante que o enfeite fique preso à caixa de texto, não à tela */
+        .has-decoration {
+            position: relative; 
+            overflow: visible !important; /* Permite que a imagem saia para fora da borda */
+        }
+
+        .deco-element {
+            position: absolute;
+            width: 120px; /* Tamanho do enfeite */
+            height: auto;
+            z-index: 10; /* Fica na frente da borda, mas atrás do texto se precisar */
+            opacity: 0.9;
+            pointer-events: none;
+            transition: transform 1s ease;
+        }
+
+        /* Variações de posição */
+        .deco-top-right {
+            top: -40px;
+            right: -40px;
+            transform: rotate(15deg);
+        }
+        
+        .deco-bottom-left {
+            bottom: -40px;
+            left: -40px;
+            transform: rotate(-15deg);
+        }
+
+        /* Efeito ao passar o mouse na seção: o enfeite mexe um pouco */
+        .text-section:hover .deco-element {
+            transform: scale(1.1) rotate(0deg);
+        }
+
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+            border-bottom: 15px solid var(--cor-primaria);
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('Punições_\(14205232887\).jpg');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            filter: brightness(0.6) sepia(0.3) contrast(1.1);
+        }
+
+        .hero-frame-wrapper {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        .hero-frame-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            outline: 1px solid rgba(255, 255, 255, 0.4);
+            outline-offset: 12px;
+            transform: rotate(1deg);
+            z-index: -1;
+            transition: transform 3s ease-in-out;
+        }
+        
+        .hero-frame-wrapper:hover::before { transform: rotate(0deg) scale(1.02); }
+
+        .hero-content {
+            background-color: #3E2723; 
+            padding: 50px 60px;
+            max-width: 900px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .corner {
+            position: absolute; width: 15px; height: 15px;
+            border-color: rgba(255,255,255,0.5); border-style: solid;
+        }
+        .top-left { top: 15px; left: 15px; border-width: 1px 0 0 1px; }
+        .top-right { top: 15px; right: 15px; border-width: 1px 1px 0 0; }
+        .bottom-left { bottom: 15px; left: 15px; border-width: 0 0 1px 1px; }
+        .bottom-right { bottom: 15px; right: 15px; border-width: 0 1px 1px 0; }
+
+        .hero-logo {
+            width: 120px; height: 120px; object-fit: cover; border-radius: 50%;
+            border: 2px dashed var(--cor-accent); padding: 3px;
+            margin-bottom: 30px; background-color: #3E2723;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif; font-size: 3.2rem; margin-bottom: 20px;
+            letter-spacing: 4px; text-transform: uppercase; color: #ffffff;
+            border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 25px; width: 100%;
+        }
+
+        .hero p {
+            font-size: 1.1rem; color: var(--cor-accent); font-style: italic;
+            font-family: 'Georgia', serif; margin-top: 5px;
+        }
+
+        .tagline {
+            margin-top: 30px; font-size: 0.8rem; letter-spacing: 2px;
+            text-transform: uppercase; color: #d7ccc8;
+        }
+
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%;
+            transform: translateX(-50%); z-index: 2;
+            animation: bounce 2.5s infinite;
+            font-size: 2.5rem; color: rgba(255,255,255,0.7);
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+            40% {transform: translateX(-50%) translateY(-15px);}
+        }
+
+        /* --- LAYOUT --- */
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        .divider {
+            text-align: center; margin: 60px 0; color: var(--cor-primaria);
+            font-size: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 15px; opacity: 0.6;
+        }
+        .divider::before, .divider::after { content: ''; height: 1px; width: 100px; background-color: var(--cor-primaria); }
+
+        .text-section {
+            background-color: #fff; padding: 50px; margin: 40px 0;
+            border: 1px solid #d7ccc8; outline: 4px solid #fff;
+            box-shadow: 0 10px 30px rgba(78, 52, 46, 0.15); 
+            /* Necessário para o enfeite ficar preso aqui */
+            position: relative; 
+        }
+
+        .text-section h2 {
+            font-size: 2.2rem; color: var(--cor-primaria); margin-bottom: 25px;
+            text-transform: uppercase; letter-spacing: 1px; border-left: 5px solid var(--cor-secundaria); padding-left: 15px;
+        }
+
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; margin: 40px 0;
+        }
+        .gallery-item {
+            position: relative; height: 350px; overflow: hidden;
+            border: 8px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            transition: transform 0.3s;
+        }
+        .gallery-item:hover { transform: translateY(-5px); z-index: 2; }
+        .gallery-item img {
+            width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease;
+            filter: sepia(0.2);
+        }
+        .gallery-item:hover img { transform: scale(1.15); filter: sepia(0); }
+        .gallery-caption {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: linear-gradient(to top, rgba(62, 39, 35, 0.95), rgba(62, 39, 35, 0));
+            color: #fff; padding: 20px 10px 10px; transform: translateY(100%);
+            transition: transform 0.4s ease; text-align: center;
+            font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;
+        }
+        .gallery-item:hover .gallery-caption { transform: translateY(0); }
+
+        .video-container { margin: 100px 0; text-align: center; position: relative; }
+        
+        .video-frame {
+            border: 15px solid var(--cor-primaria); border-bottom-color: #271c19; border-right-color: #271c19;
+            padding: 0; background-color: #000; box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            /* AJUSTE DO TAMANHO DO VÍDEO */
+            max-width: 600px; 
+            margin: 0 auto; 
+            position: relative;
+        }
+        
+        .video-container::before {
+            content: ''; display: block; width: 20px; height: 20px;
+            background: radial-gradient(circle at 30% 30%, #bcaaa4, #5d4037);
+            border-radius: 50%; margin: 0 auto 10px; box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+        video { width: 100%; display: block; }
+        .video-caption {
+            margin-top: 20px; font-family: 'Courier New', monospace; color: var(--cor-texto);
+            background: #fff; display: inline-block; padding: 5px 15px;
+            border: 1px solid #ccc; transform: rotate(-1deg); box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .reveal { opacity: 0; transform: translateY(60px); transition: var(--transicao); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        footer {
+            background-color: var(--cor-primaria); color: #d7ccc8; text-align: center;
+            padding: 60px 20px; margin-top: 80px; border-top: 5px solid var(--cor-secundaria);
+        }
+        footer::before { content: '🏛'; font-size: 3rem; display: block; margin-bottom: 20px; opacity: 0.5; }
+    
+        .audio-player { width: 300px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <audio class="audio-player"
+       src="Desktop-2026.01.19-04.38.16.01.mp3" 
+       controls
+       style="position: fixed; z-index: 10000; width: 100px;"
+    ></audio>             
+    
+    <header class="hero">
+        <div class="hero-bg"></div> 
+        <div class="hero-frame-wrapper reveal">
+            <div class="hero-content">
+                <div class="corner top-left"></div>
+                <div class="corner top-right"></div>
+                <div class="corner bottom-left"></div>
+                <div class="corner bottom-right"></div>
+                
+                <img src="pica-pau-pica-pau-indio.gif" alt="Logo Rupestre" class="hero-logo">
+                
+                <h1>Museu Antropológico</h1>
+                <p>Universidade Federal de Goiás</p>
+                <div class="tagline">— Exposição Permanente —</div>
+                
+            </div>
+        </div>
+        
+        <div class="scroll-indicator">⌄</div>
+    </header>
+    
+    <div class="container">
+        
+        <section class="text-section reveal has-decoration">
+            <img src="IMG_8847.JPG" 
+                 class="deco-element deco-top-right" alt="Detalhe">
+
+            <h2>Entre as Lavras e os Louvores</h2>
+            <p>Este espaço é dedicado à preservação e exposição das riquezas culturais do Brasil Central. O design deste ambiente digital reflete a rusticidade e a profundidade das nossas florestas e cerrados.</p>
+        </section>
+
+        <div class="divider reveal">🌿</div>
+
+        <section class="gallery-grid">
+            <div class="gallery-item reveal">
+                <img src="IMG_E8879.JPG" alt="Artefato">
+                <div class="gallery-caption">Artefatos Cerâmicos</div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="IMG_8855.JPG" alt="Floresta">
+                <div class="gallery-caption">O Ambiente do Cerrado</div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="IMG_E8842.JPG" alt="Museu">
+                <div class="gallery-caption">Arquitetura Histórica</div>
+            </div>
+        </section>
+
+        <section class="video-container reveal has-decoration">
+            <img src="a89da85473d826e0202833e797d51bbd.gif" 
+                 class="deco-element deco-bottom-left" style="left: -80px; bottom: 50px;" alt="Detalhe">
+
+            <div class="video-frame">
+                <video controls poster="Punições_(14205232887).jpg">
+                    <source src="videoprincipal.MOV" type="video/mp4">
+                    Seu navegador não suporta vídeos.
+                </video>
+            </div>
+            <div class="video-caption">Arquivo nº 01: O canto da floresta (UFG)</div>
+        </section>
+
+        <div class="divider reveal">✤</div>
+
+        <section class="text-section reveal has-decoration">
+             <img src="IMG_8854.JPG" 
+                 class="deco-element deco-top-right" alt="Detalhe">
+
+            <h2>Etnologia e Meio Ambiente</h2>
+            <p>A relação entre as populações indígenas e o meio ambiente é um dos pilares de nossos estudos. Através das imagens, tentamos capturar não apenas o objeto, mas o espírito da floresta que o originou.</p>
+        </section>
+
+        <section class="gallery-grid">
+            <div class="gallery-item reveal">
+                <img src="IMG_8853.JPG" alt="Ferramentas">
+                <div class="gallery-caption">Ferramentas Ancestrais</div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="IMG_8845.JPG" alt="Biodiversidade">
+                <div class="gallery-caption">Biodiversidade Local</div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="IMG_8870.JPG" alt="Exposição">
+                <div class="gallery-caption">Exposições Temporárias</div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Museu Antropológico da UFG.</p>
+        <small>Preservando memórias. &copy;vinicius</small>
+    </footer>
+
+    <script>
+        // Função para revelar conteúdo ao rolar
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+
+        document.querySelector('.scroll-indicator').addEventListener('click', () => {
+            window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
